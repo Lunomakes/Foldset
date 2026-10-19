@@ -1,0 +1,22 @@
+{
+  "name": "foldset-launch-video",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Foldset launch film, built in code with Remotion.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "zsh scripts/render.sh"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.529",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.529"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}
