@@ -9,7 +9,6 @@ import foldset_dialogs as dialogs
 import foldset_pool_cleanup as cleanup
 
 KINDS = [('used','已使用'),('unused','未使用候选'),('not_imported','未导入'),('unknown','待核实')]
-# What each category means here, and what it does not promise.
 MEANING = {'used':('ok','绿色标签 · 所选范围内确认使用。'),
            'unused':('info','灰色标签 · 所选范围内未发现使用。不等于可以删除：其他项目或被忽略的复合片段仍可能使用。'),
            'not_imported':('blue','蓝色标签 · 在对比文件夹中，但不在当前媒体池。不等于可以删除。'),

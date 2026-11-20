@@ -121,7 +121,6 @@ private struct TemplateSidebar: View {
     }
 }
 
-/// One scrolling page: live flow card on top, template settings below, target and create action pinned at the bottom.
 private enum SettingsField: Hashable { case name, start, separator }
 
 private struct TemplateFlowPage: View {
@@ -232,7 +231,6 @@ private struct FlowCard: View {
             : "不编号，直接使用名称。"
         return numbering + "目标里已有的同名文件夹会保留并跳过；同名文件或链接会阻止整次创建，不会覆盖任何内容。"
     }
-    // Wide: engine node on the left, a connector per folder, outcomes on the right.
     private var wideDiagram: some View {
         let rowsHeight = FolderRow.height * CGFloat(template.entries.count) + FolderRow.gap * CGFloat(max(0, template.entries.count - 1))
         let heroHeight: CGFloat = 172
@@ -282,8 +280,7 @@ private struct FlowCard: View {
     }
 }
 
-/// The "engine" node: what Foldset will apply, and where. Dark card with a bright outline, as in the reference app;
-/// only its mode pill is inverse.
+/// The "engine" node: what Foldset will apply, and where.
 private struct EngineNode: View {
     let template: FolderTemplate
     let target: URL?
@@ -433,7 +430,6 @@ private struct FolderRow: View {
     }
 }
 
-/// Verdict sentence and the three counters, as in the reference's footer.
 private struct VerdictRow: View {
     let preview: CreationPreview?
     let target: URL?

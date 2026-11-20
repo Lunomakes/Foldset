@@ -58,7 +58,6 @@ import AppKit
         // Narrow window: the diagram falls back to a stacked layout.
         try shot("S1-narrow-760", size: NSSize(width: 760, height: 900)) { (try store("samples"), { s in
             s.target = try? target("narrow", folders: ["01_视频素材"]); settle() }) }
-        // Settings tabs.
         let settingsStore = try store("settings")
         settle()
         render(FoldsetSettingsView(store: settingsStore), name: "S3-settings-general", size: NSSize(width: 560, height: 430))

@@ -6,14 +6,12 @@ enum Theme {
     private static func hex(_ value: UInt32, _ alpha: Double = 1) -> Color {
         Color(.sRGB, red: Double(value >> 16 & 0xFF) / 255, green: Double(value >> 8 & 0xFF) / 255, blue: Double(value & 0xFF) / 255, opacity: alpha)
     }
-    // Surfaces
     static let canvas = hex(0x1B1A1F)
     static let surface = hex(0x232227)
     static let control = hex(0x2D2C33)
     static let inverse = hex(0xF2F2F3)
     static let border = Color.white.opacity(0.09)
     static let connector = hex(0x48484A)
-    // Ink
     static let ink = hex(0xF2F2F3)
     static let ink2 = hex(0x98989D)
     static let ink3 = hex(0x8E8E93)          // SVG #636366 is 2.6:1 on surface
@@ -23,7 +21,6 @@ enum Theme {
     static let warn = hex(0xFFD60A)
     static let info = hex(0x409CFF)          // systemBlue is 4.33:1 on surface
     static let bad = hex(0xFF6961)           // systemRed is 4.06:1 on control
-    // Shape
     static let radiusCard: CGFloat = 14
     /// Shared by the sidebar footer and the create bar so their top rules form one line.
     static let footerHeight: CGFloat = 64
@@ -40,18 +37,16 @@ enum BrandAsset {
 }
 
 extension View {
-    /// Section label: "CREATION" style, with the SVG's 1.4 letter-spacing.
     func sectionLabel() -> some View {
         font(Theme.label).tracking(1.4).foregroundStyle(Theme.ink3).textCase(.uppercase)
     }
-    /// Card from the reference: flat surface, hairline border, radius 14.
     func card(radius: CGFloat = Theme.radiusCard, fill: Color = Theme.surface) -> some View {
         background(fill, in: RoundedRectangle(cornerRadius: radius))
             .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(Theme.border))
     }
 }
 
-/// The reference's only filled button: an inverse pill. Secondary actions use native bordered buttons.
+/// The only filled button style; secondary actions use native bordered buttons.
 struct InverseButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var systemStill
