@@ -1,0 +1,10 @@
+{
+  "name": "foldset-launch-motion",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Foldset 30s launch film: one HTML file computed from time, rendered with Playwright subframes.",
+  "dependencies": {
+    "playwright-core": "1.64.1"
+  }
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Foldset launch film</title>
+<style>html,body{margin:0;background:#fff;overflow:hidden}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { build, seek, DUR } from './film.js';
+await document.fonts.ready;
+build(document.getElementById('root'));
+const img = document.querySelector('img');
+if (img && !img.complete) await new Promise((r) => (img.onload = r));
+window.seek = seek;
+window.DUR = DUR;
+const q = new URLSearchParams(location.search);
+seek(q.has('t') ? +q.get('t') : 0);
+window.READY = true;
+</script>
+</body>
+</html>
