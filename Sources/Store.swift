@@ -14,6 +14,7 @@ final class TemplateStore: ObservableObject {
     @Published var checking = false
     @Published var outcome: Outcome?
     private var previewGeneration = 0
+    private var previewTimeout: DispatchWorkItem?
     @Published var persistenceError: String?
     private let syncResolveMenus: Bool
     private var menuSyncWork: DispatchWorkItem?
@@ -51,15 +52,19 @@ final class TemplateStore: ObservableObject {
     }
     /// Results from an older edit are dropped, so the preview always matches the latest template and target.
     func refreshPreview() {
-        guard let template = selected else { preview = nil; previewID = nil; checking = false; return }
         previewGeneration += 1
+        previewTimeout?.cancel()
+        guard let template = selected else { preview = nil; previewID = nil; checking = false; return }
         let generation = previewGeneration, target = self.target
         let slow = DispatchWorkItem { [weak self] in
             if self?.previewGeneration == generation { self?.checking = true }
         }
+        previewTimeout = slow
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: slow)
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let result = FolderEngine.preview(template: template, target: target)
+            guard let result = try? FolderEngine.preview(template: template, target: target, checkCancellation: {
+                if slow.isCancelled { throw CancellationError() }
+            }) else { return }
             DispatchQueue.main.async {
                 guard let self, self.previewGeneration == generation else { return }
                 slow.cancel()

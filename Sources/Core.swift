@@ -109,9 +109,16 @@ enum FolderEngine {
     }
     /// Read-only. Applies the same rules as `plan` to every row, so the UI can show each outcome with its reason.
     static func preview(template: FolderTemplate, target: URL?) -> CreationPreview {
+        preview(template: template, target: target, checkCancellation: {})
+    }
+    static func preview(template: FolderTemplate, target: URL?,
+                        checkCancellation: () throws -> Void) rethrows -> CreationPreview {
+        try checkCancellation()
         let checked = validate(template)
+        try checkCancellation()
         let targetIssue = target.map { $0.isFileURL && FileManager.default.isDirectory($0) } == false ? missingTarget : nil
-        let rows = checked.names.indices.map { index -> PreviewRow in
+        let rows = try checked.names.indices.map { index -> PreviewRow in
+            try checkCancellation()
             let name = checked.names[index]
             if let issue = checked.rowIssues.indices.contains(index) ? checked.rowIssues[index] : nil {
                 return PreviewRow(index: index, name: name, outcome: .blocked(issue))
