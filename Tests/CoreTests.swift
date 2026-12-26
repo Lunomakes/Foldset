@@ -85,6 +85,14 @@ import Foundation
         let mixed = FolderEngine.preview(template: sample, target: previewRoot)
         check(mixed.rows.map(\.outcome) == [.exists, .willCreate, .willCreate] && mixed.canCreate, "预览区分已存在与将创建")
         check(try fm.contentsOfDirectory(atPath: previewRoot.path).count == 1, "预览不写入目标")
+        var probes = 0
+        do {
+            _ = try FolderEngine.preview(template: sample, target: previewRoot) {
+                probes += 1
+                if probes == 4 { throw CancellationError() }
+            }
+            check(false, "过时预览不能交付部分行")
+        } catch is CancellationError { check(probes == 4, "预览检查过程中可中止") }
         let plan = try FolderEngine.plan(template: sample, target: previewRoot)
         check(Set(mixed.rows.filter { $0.outcome == .exists }.map(\.name)) == plan.existing, "预览与创建计划一致")
         try Data("x".utf8).write(to: previewRoot.appendingPathComponent("03_成片"))
@@ -100,6 +108,20 @@ import Foundation
         catch { check(error.localizedDescription == "第 2 个文件夹名称为空。", "首个问题仍然抛出") }
         let gone = FolderEngine.preview(template: sample, target: previewRoot.appendingPathComponent("missing"))
         check(gone.targetIssue != nil && !gone.canCreate, "目标不存在时整体提示")
+        let burst = TemplateStore(fileURL: root.appendingPathComponent("burst.json"))
+        burst.templates = [sample]
+        burst.selectedID = sample.id
+        for i in 0..<25 { burst.target = root.appendingPathComponent("missing-\(i)") }
+        burst.target = previewRoot
+        let deadline = Date().addingTimeInterval(2)
+        while burst.currentPreview == nil && Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+        check(burst.currentPreview == invalid && !burst.checking, "连续更改目标后只交付最新预览")
+        burst.refreshPreview()
+        burst.selectedID = nil
+        RunLoop.main.run(until: Date().addingTimeInterval(0.25))
+        check(burst.preview == nil && !burst.checking, "清空选择后丢弃之前的预览和延迟状态")
         check(AppVersion.isNewer("v1.2.3", than: "1.2.2") && AppVersion.isNewer("1.10.0", than: "1.9.9") && AppVersion.isNewer("2", than: "1.9"), "新版本号判定为更新")
         check(!AppVersion.isNewer("v1.2.2", than: "1.2.2") && !AppVersion.isNewer("1.2", than: "1.2.0") && !AppVersion.isNewer("1.2.1", than: "1.2.2"), "相同或更旧版本不更新")
         print("ALL \(count) CHECKS PASSED")
